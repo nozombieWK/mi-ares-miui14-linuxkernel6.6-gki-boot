@@ -1,0 +1,52 @@
+inode.c:57:		kvfree(private->record->buf);
+inode.c:58:		kfree(private->record->priv);
+inode.c:111:	rec = (struct pstore_ftrace_record *)(ps->record->buf + data->off);
+inode.c:135:	if (ps->record->type == PSTORE_TYPE_FTRACE)
+inode.c:138:				       ps->record->buf, ps->total_size);
+inode.c:148:	if (ps->record->type == PSTORE_TYPE_FTRACE)
+inode.c:186:	if (!record->psi->erase)
+inode.c:198:	scoped_guard(mutex, &record->psi->read_mutex)
+inode.c:199:		record->psi->erase(record);
+inode.c:316:			if (pos->record->psi == psi) {
+inode.c:335:int pstore_mkfile(struct dentry *root, struct pstore_record *record)
+inode.c:342:	size_t			size = record->size + record->ecc_notice_size;
+inode.c:351:		if (pos->record->type == record->type &&
+inode.c:352:		    pos->record->id == record->id &&
+inode.c:353:		    pos->record->psi == record->psi)
+inode.c:364:			pstore_type_to_name(record->type),
+inode.c:365:			record->psi->name, record->id,
+inode.c:366:			record->compressed ? ".enc.z" : "");
+inode.c:381:	if (record->time.tv_sec)
+inode.c:382:		inode->i_mtime = inode_set_ctime_to_ts(inode, record->time);
+platform.c:267:	record->psi = psinfo;
+platform.c:270:	record->time = ns_to_timespec64(ktime_get_real_fast_ns());
+platform.c:401:	record.type = PSTORE_TYPE_CONSOLE;
+platform.c:440:	if (record->buf)
+platform.c:443:	record->buf = vmemdup_user(buf, record->size);
+platform.c:444:	if (IS_ERR(record->buf)) {
+platform.c:445:		ret = PTR_ERR(record->buf);
+platform.c:449:	ret = record->psi->write(record);
+platform.c:451:	kvfree(record->buf);
+platform.c:453:	record->buf = NULL;
+platform.c:455:	return unlikely(ret < 0) ? ret : record->size;
+platform.c:590:	if (!IS_ENABLED(CONFIG_PSTORE_COMPRESS) || !record->compressed)
+platform.c:594:	if (record->type != PSTORE_TYPE_DMESG) {
+platform.c:595:		pr_warn("ignored compressed record type %d\n", record->type);
+platform.c:613:	workspace = kvzalloc(max_uncompressed_size + record->ecc_notice_size,
+platform.c:618:	zstream->next_in	= record->buf;
+platform.c:619:	zstream->avail_in	= record->size;
+platform.c:633:	memcpy(workspace + unzipped_len, record->buf + record->size,
+platform.c:634:	       record->ecc_notice_size);
+platform.c:637:	unzipped = kvmemdup(workspace, unzipped_len + record->ecc_notice_size,
+platform.c:644:	kvfree(record->buf);
+platform.c:645:	record->buf = unzipped;
+platform.c:646:	record->size = unzipped_len;
+platform.c:647:	record->compressed = false;
+platform.c:678:	 * may reallocate record.buf. On success, pstore_mkfile() will keep
+platform.c:692:		record->size = psi->read(record);
+platform.c:695:		if (record->size <= 0) {
+platform.c:701:		rc = pstore_mkfile(root, record);
+platform.c:703:			/* pstore_mkfile() did not take record, so free it. */
+platform.c:704:			kvfree(record->buf);
+platform.c:705:			kfree(record->priv);
+internal.h:43:extern int	pstore_mkfile(struct dentry *root,

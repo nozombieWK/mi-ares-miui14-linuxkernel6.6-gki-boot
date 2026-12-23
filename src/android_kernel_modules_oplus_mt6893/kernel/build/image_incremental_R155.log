@@ -1,0 +1,156 @@
+make[1]: Entering directory '/home/user/build/mods-out/gki_kernel/kernel-6.6'
+  SYNC    include/config/auto.conf
+  GEN     Makefile
+../kernel/kernel_device_modules-6.6/drivers/power/Kconfig:5:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/power/Kconfig:6:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/power/Kconfig:7:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/power/Kconfig:8:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/power/Kconfig:9:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/power/Kconfig:11:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/power/Kconfig:12:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/power/Kconfig:13:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/power/Kconfig:14:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/input/touchscreen/GT9966/Kconfig:4:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/input/touchscreen/GT9966/Kconfig:5:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/input/touchscreen/GT9966/Kconfig:6:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/input/touchscreen/ILITEK/Kconfig:1:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/input/touchscreen/ILITEK/Kconfig:2:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/input/touchscreen/ILITEK/Kconfig:3:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/misc/mediatek/sensor/1.0/sensorHub/Kconfig:14:warning: no new line at end of file
+../kernel/kernel_device_modules-6.6/drivers/misc/mediatek/sensor/1.0/rear_als/Kconfig:1:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/misc/mediatek/sensor/1.0/rear_als/Kconfig:2:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/misc/mediatek/sensor/1.0/rear_als/Kconfig:3:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/misc/mediatek/sensor/1.0/rear_als/Kconfig:4:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/misc/mediatek/sensor/1.0/rear_als/Kconfig:9:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/misc/mediatek/sensor/1.0/rear_als/Kconfig:10:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/misc/mediatek/sensor/1.0/Kconfig:33:warning: no new line at end of file
+../kernel/kernel_device_modules-6.6/drivers/misc/mediatek/sensor/2.0/mtk_nanohub/nanohub/Kconfig:3:warning: ignoring type redefinition of 'NANOHUB' from 'tristate' to 'bool'
+../kernel/kernel_device_modules-6.6/sound/soc/mediatek/Kconfig:438:warning: ignoring unsupported character '+'
+../kernel/kernel_device_modules-6.6/drivers/misc/mediatek/sensor/2.0/oplus_virtual_sensor/sensors/pedo_minutehub/Kconfig:1:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/misc/mediatek/sensor/2.0/oplus_virtual_sensor/sensors/pedo_minutehub/Kconfig:2:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/misc/mediatek/sensor/2.0/oplus_virtual_sensor/sensors/pedo_minutehub/Kconfig:3:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/misc/mediatek/sensor/2.0/oplus_virtual_sensor/sensors/pedo_minutehub/Kconfig:4:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/misc/mediatek/sensor/1.0/oplus_virtual_sensor/sensors/pedo_minutehub/Kconfig:1:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/misc/mediatek/sensor/1.0/oplus_virtual_sensor/sensors/pedo_minutehub/Kconfig:2:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/misc/mediatek/sensor/1.0/oplus_virtual_sensor/sensors/pedo_minutehub/Kconfig:3:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/misc/mediatek/sensor/1.0/oplus_virtual_sensor/sensors/pedo_minutehub/Kconfig:4:warning: ignoring unsupported character ''
+../kernel/kernel_device_modules-6.6/drivers/input/touchscreen/synaptics_dsx_96851/Kconfig:19:warning: choice value used outside its choice group
+../kernel/kernel_device_modules-6.6/drivers/input/touchscreen/synaptics_dsx_96851/Kconfig:22:warning: choice value used outside its choice group
+../kernel/kernel_device_modules-6.6/drivers/input/touchscreen/synaptics_dsx_96851/Kconfig:25:warning: choice value used outside its choice group
+../kernel/kernel_device_modules-6.6/drivers/input/touchscreen/synaptics_dsx_96851/Kconfig:16:warning: choice default symbol 'TOUCHSCREEN_SYNAPTICS_DSX_I2C' is not contained in the choice
+*
+* Restart config...
+*
+*
+* Clock driver for MediaTek SoC
+*
+clock driver for MediaTek FHCTL hardware control (COMMON_CLK_MEDIATEK_FHCTL) [Y/?] y
+Clock driver for MediaTek MT2712 (COMMON_CLK_MT2712) [N/m/y/?] n
+Clock driver for MediaTek MT6765 (COMMON_CLK_MT6765) [N/y/?] n
+Clock driver for MediaTek MT6779 (COMMON_CLK_MT6779) [N/m/y/?] n
+Clock driver for MediaTek MT6795 (COMMON_CLK_MT6795) [N/m/y/?] n
+Clock driver for MediaTek MT6797 (COMMON_CLK_MT6797) [N/y/?] n
+Clock driver for MediaTek MT7622 (COMMON_CLK_MT7622) [N/m/y/?] n
+Clock driver for MediaTek MT7981 (COMMON_CLK_MT7981) [N/y/?] n
+Clock driver for MediaTek MT7986 (COMMON_CLK_MT7986) [N/m/y/?] n
+Clock driver for MediaTek MT8167 (COMMON_CLK_MT8167) [N/m/y/?] n
+Clock driver for MediaTek MT8173 (COMMON_CLK_MT8173) [N/m/y/?] n
+Clock driver for MediaTek MT8183 (COMMON_CLK_MT8183) [N/m/y/?] n
+Clock driver for MediaTek MT8186 (COMMON_CLK_MT8186) [N/m/y/?] n
+Clock driver for MediaTek MT8188 (COMMON_CLK_MT8188) [N/m/y/?] n
+Clock driver for MediaTek MT8192 (COMMON_CLK_MT8192) [Y/n/m/?] y
+  Clock driver for MediaTek MT8192 audsys (COMMON_CLK_MT8192_AUDSYS) [Y/n/m/?] (NEW) 
+Error in reading or end of file.
+
+  Clock driver for MediaTek MT8192 camsys (COMMON_CLK_MT8192_CAMSYS) [Y/n/m/?] (NEW) 
+Error in reading or end of file.
+
+  Clock driver for MediaTek MT8192 imgsys (COMMON_CLK_MT8192_IMGSYS) [Y/n/m/?] (NEW) 
+Error in reading or end of file.
+
+  Clock driver for MediaTek MT8192 imp_iic_wrap (COMMON_CLK_MT8192_IMP_IIC_WRAP) [Y/n/m/?] (NEW) 
+Error in reading or end of file.
+
+  Clock driver for MediaTek MT8192 ipesys (COMMON_CLK_MT8192_IPESYS) [Y/n/m/?] (NEW) 
+Error in reading or end of file.
+
+  Clock driver for MediaTek MT8192 mdpsys (COMMON_CLK_MT8192_MDPSYS) [Y/n/m/?] (NEW) 
+Error in reading or end of file.
+
+  Clock driver for MediaTek MT8192 mfgcfg (COMMON_CLK_MT8192_MFGCFG) [Y/n/m/?] (NEW) 
+Error in reading or end of file.
+
+  Clock driver for MediaTek MT8192 mmsys (COMMON_CLK_MT8192_MMSYS) [Y/n/m/?] (NEW) 
+Error in reading or end of file.
+
+  Clock driver for MediaTek MT8192 msdc (COMMON_CLK_MT8192_MSDC) [Y/n/m/?] (NEW) 
+Error in reading or end of file.
+
+  Clock driver for MediaTek MT8192 scp_adsp (COMMON_CLK_MT8192_SCP_ADSP) [Y/n/m/?] (NEW) 
+Error in reading or end of file.
+
+  Clock driver for MediaTek MT8192 vdecsys (COMMON_CLK_MT8192_VDECSYS) [Y/n/m/?] (NEW) 
+Error in reading or end of file.
+
+  Clock driver for MediaTek MT8192 vencsys (COMMON_CLK_MT8192_VENCSYS) [Y/n/m/?] (NEW) 
+Error in reading or end of file.
+
+Clock driver for MediaTek MT8195 (COMMON_CLK_MT8195) [N/y/?] n
+Clock driver for MediaTek MT8365 (COMMON_CLK_MT8365) [N/m/y/?] n
+Clock driver for MediaTek MT8516 (COMMON_CLK_MT8516) [N/m/y/?] n
+  GEN     Makefile
+  CALL    /home/user/src/android_kernel_modules_oplus_mt6893/kernel-6.6/scripts/checksyscalls.sh
+  CC      init/main.o
+  UPD     kernel/config_data
+  CC      drivers/clk/mediatek/clk-mtk.o
+  CC      drivers/clk/mediatek/clk-pll.o
+  CC      drivers/clk/mediatek/clk-gate.o
+  CC      drivers/clk/mediatek/clk-apmixed.o
+  GZIP    kernel/config_data.gz
+  CC      kernel/configs.o
+  CC      drivers/clk/mediatek/clk-cpumux.o
+  CC      drivers/clk/mediatek/reset.o
+  CC      drivers/clk/mediatek/clk-mux.o
+  CC      drivers/clk/mediatek/clk-fhctl.o
+  CC      drivers/clk/mediatek/clk-pllfh.o
+  AR      kernel/built-in.a
+  CC      drivers/clk/mediatek/clk-mt8192-apmixedsys.o
+  CC      drivers/clk/mediatek/clk-mt8192.o
+  CC      drivers/clk/mediatek/clk-mt8192-aud.o
+  CC      drivers/clk/mediatek/clk-mt8192-cam.o
+  CC      drivers/clk/mediatek/clk-mt8192-img.o
+  CC      drivers/clk/mediatek/clk-mt8192-imp_iic_wrap.o
+  CC      drivers/clk/mediatek/clk-mt8192-ipe.o
+  CC      drivers/clk/mediatek/clk-mt8192-mdp.o
+  CC      drivers/clk/mediatek/clk-mt8192-mfg.o
+  AR      init/built-in.a
+  CC      drivers/clk/mediatek/clk-mt8192-mm.o
+  CC      drivers/clk/mediatek/clk-mt8192-msdc.o
+  CC      drivers/clk/mediatek/clk-mt8192-scp_adsp.o
+  CC      drivers/clk/mediatek/clk-mt8192-vdec.o
+  CC      drivers/clk/mediatek/clk-mt8192-venc.o
+  AR      drivers/clk/mediatek/built-in.a
+  AR      drivers/clk/built-in.a
+  AR      drivers/built-in.a
+  AR      built-in.a
+  AR      vmlinux.a
+  LD      vmlinux.o
+  OBJCOPY modules.builtin.modinfo
+  GEN     modules.builtin
+  GEN     .vmlinux.objs
+  MODPOST vmlinux.symvers
+  CC      .vmlinux.export.o
+  LD      .tmp_vmlinux.kallsyms1
+  NM      .tmp_vmlinux.kallsyms1.syms
+  KSYMS   .tmp_vmlinux.kallsyms1.S
+  AS      .tmp_vmlinux.kallsyms1.S
+  LD      .tmp_vmlinux.kallsyms2
+  NM      .tmp_vmlinux.kallsyms2.syms
+  KSYMS   .tmp_vmlinux.kallsyms2.S
+  AS      .tmp_vmlinux.kallsyms2.S
+  LD      vmlinux
+  NM      System.map
+  SORTTAB vmlinux
+  OBJCOPY arch/arm64/boot/Image
+  GZIP    arch/arm64/boot/Image.gz
+make[1]: Leaving directory '/home/user/build/mods-out/gki_kernel/kernel-6.6'

@@ -1,0 +1,20 @@
+# ---------------------------------------------------------------------------
+# Build outputs: never committed (build outputs live only under src/targets,
+# src/<subproject>/targets, src/closeSourceTargets/targets and buildtoolchains)
+# ---------------------------------------------------------------------------
+/src/targets/
+/buildtoolchains/
+boot_a.img
+
+# old in-tree kbuild output that was stripped when importing the source tree
+/src/android_kernel_modules_oplus_mt6893/kernel-6.6/out-gki66/
+
+# build leftovers inside the source tree
+*.o
+*.a
+*.cmd
+*.mod
+*.mod.c
+*.order
+*.tmp
+.tmp_*

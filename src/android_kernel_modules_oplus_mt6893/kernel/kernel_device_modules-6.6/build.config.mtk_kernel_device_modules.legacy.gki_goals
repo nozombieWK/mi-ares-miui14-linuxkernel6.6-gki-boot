@@ -1,0 +1,5 @@
+MAKE_GOALS="PAHOLE_FLAGS="--btf_gen_floats" ${MAKE_GOALS} Image.lz4 Image.gz"
+DEFCONFIG=olddefconfig
+POST_DEFCONFIG_CMDS="POST_DEFCONFIG_CMDS='if ! cmp -s ${OUT_DIR}/.config.timestamp ${OUT_DIR}/.config; then rm -f ${OUT_DIR}/.config.timestamp; else mv -f ${OUT_DIR}/.config.timestamp ${OUT_DIR}/.config; fi'"
+BUILD_SYSTEM_DLKM=0
+BUILD_GKI_ARTIFACTS=
