@@ -18,3 +18,10 @@ boot_a.img
 *.order
 *.tmp
 .tmp_*
+
+# stock ROM images / tools (from the original docs repository)
+/ares_images_V14.0.22.12.5.DEV_20221205.0000.00_13.0_cn_chinatelecom_eeef419b6c/
+/ares_in_global_images_V14.0.5.0.TKJINXM_13.0/
+/ares_images_V14.0.22.12.5.DEV_20221205.0000.00_13.0_cn_chinatelecom_eeef419b6c.tar
+/ares_in_global_images_V14.0.5.0.TKJINXM_20231010.0000.00_13.0_in_4cfd7ac934.tgz
+/SP_Flash_Tool_V5.2404_Win/
