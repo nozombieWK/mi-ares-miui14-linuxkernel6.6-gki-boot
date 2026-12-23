@@ -38,6 +38,7 @@
 #endif
 
 #include "mtk_drm_arr.h"
+#include "mtk_r80_frame.h"
 #include "mtk_drm_drv.h"
 #include "mtk_drm_crtc.h"
 #include "mtk_drm_ddp.h"
@@ -8530,6 +8531,7 @@ static void mtk_crtc_cmdq_timeout_cb(struct cmdq_cb_data data)
 		DDPPR_ERR("%s find crtc fail\n", __func__);
 		return;
 	}
+	r80_cmdq_timeout(crtc);
 
 #ifdef OPLUS_FEATURE_DISPLAY
 	oplus_display_set_mobile_log(true);
@@ -14472,8 +14474,10 @@ void mtk_drm_crtc_enable(struct drm_crtc *crtc)
 	mtk_drm_fake_vsync_switch(crtc, true);
 
 	/* 15. set CRTC SW status */
-	if (!only_output)
+	if (!only_output) {
 		mtk_crtc_set_status(crtc, true);
+		r80_crtc_enable(crtc);
+	}
 #ifdef SHARE_WROT_SRAM
 	if (mtk_drm_helper_get_opt(priv->helper_opt, MTK_DRM_OPT_SHARE_SRAM)) {
 		mtk_drm_enter_share_sram(crtc, false);
@@ -17088,6 +17092,7 @@ static void mtk_drm_crtc_atomic_begin(struct drm_crtc *crtc,
 
 	mtk_crtc_state->cmdq_handle =
 		mtk_crtc_gce_commit_begin(crtc, old_crtc_state, mtk_crtc_state, mtk_crtc->is_mml_submit);
+	r80_frame_begin(crtc, mtk_crtc_state->cmdq_handle);
 	CRTC_MMP_MARK(index, atomic_begin, (unsigned long)mtk_crtc_state->cmdq_handle, __LINE__);
 	drm_trace_tag_mark("atomic_begin");
 
@@ -19842,6 +19847,7 @@ static void mtk_drm_crtc_atomic_flush(struct drm_crtc *crtc,
 			mtk_drm_get_lcm_ext_params(crtc);
 	bool need_disable = false;
 	bool only_output = false;
+	bool r80_submitted = false;
 
 	if (index == 0 && priv->data->mmsys_id == MMSYS_MT6885) {
 		u32 frame = mtk_crtc_state->prop_val[CRTC_PROP_OVL_DSI_SEQ];
@@ -20142,6 +20148,7 @@ static void mtk_drm_crtc_atomic_flush(struct drm_crtc *crtc,
 	}
 	ddp_cmdq_cb_blocking(cb_data);
 #endif
+	r80_submitted = true;
 #endif
 
 	/*Msync 2.0*/
@@ -20230,6 +20237,7 @@ static void mtk_drm_crtc_atomic_flush(struct drm_crtc *crtc,
 	}
 
 end:
+	r80_frame_end(crtc, cmdq_handle, r80_submitted);
 #ifdef OPLUS_FEATURE_DISPLAY_APOLLO
 	if (mtk_crtc->oplus_apollo_br && (mtk_crtc->oplus_apollo_br->oplus_backlight_updated != NULL)) {
 		mtk_crtc->oplus_apollo_br->oplus_backlight_updated = false;

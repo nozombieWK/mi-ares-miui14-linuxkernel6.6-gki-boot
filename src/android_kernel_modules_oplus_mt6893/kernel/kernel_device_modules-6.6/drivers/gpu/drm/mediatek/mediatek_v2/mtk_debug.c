@@ -23,6 +23,7 @@
 #include "mtk_debug.h"
 #include "mtk_drm_crtc.h"
 #include "mtk_drm_mmp.h"
+#include "mtk_r80_frame.h"
 #include "mtk_drm_drv.h"
 #include "mtk_drm_assert.h"
 #include "mtk_drm_helper.h"
@@ -5867,6 +5868,7 @@ void disp_dbg_probe(void)
 			S_IFREG | 0644,	d_folder, NULL, &disp_lfr_params_fops);
 	}
 #endif
+	r80_debug_init();
 	if(logger_enable) {
 #if IS_ENABLED(CONFIG_MTK_MME_SUPPORT)
 		init_mme_buffer();
@@ -6010,6 +6012,7 @@ void disp_dbg_deinit(void)
 		mtk_mux_set_quick_switch_chk_cb(NULL);
 	}
 #endif
+	r80_debug_exit();
 	if (debug_buffer)
 		vfree(debug_buffer);
 #if IS_ENABLED(CONFIG_DEBUG_FS)

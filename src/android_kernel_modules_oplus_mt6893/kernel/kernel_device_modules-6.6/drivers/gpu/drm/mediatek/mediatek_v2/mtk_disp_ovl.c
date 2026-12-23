@@ -30,6 +30,7 @@
 #include "mtk_drm_graphics_base.h"
 #include "mtk_drm_helper.h"
 #include "mtk_drm_drv.h"
+#include "mtk_r80_frame.h"
 #include "mtk_disp_ovl.h"
 #include "mtk_disp_pmqos.h"
 #ifdef IF_ZERO
@@ -1186,6 +1187,7 @@ static irqreturn_t mtk_disp_ovl_irq_handler(int irq, void *dev_id)
 				  mtk_dump_comp_str(ovl), smi_cnt, priv->underflow_cnt);
 		}
 		priv->underflow_cnt++;
+		r80_ovl_underflow(ovl);
 		if (mtk_crtc && (mtk_crtc->last_aee_trigger_ts == 0 ||
 			(aee_now_ts - mtk_crtc->last_aee_trigger_ts > TIGGER_INTERVAL_S(10)))) {
 			mtk_ovl_dump(ovl);
@@ -1267,6 +1269,7 @@ static void mtk_ovl_all_layer_off(struct mtk_ddp_comp *comp,
 	cmdq_pkt_write(handle, comp->cmdq_base,
 		       comp->regs_pa + DISP_REG_OVL_DATAPATH_EXT_CON, 0, ~0);
 
+	r80_ovl_mask(comp, handle, 0, 0, !!phy_layer0_on, true);
 	for (i = phy_layer0_on ? 1 : 0; i < OVL_PHY_LAYER_NR; i++)
 		r_dsi69_ovl_write(comp, handle, R_DSI69_ALL_OFF, i,
 			comp->regs_pa + DISP_REG_OVL_RDMA_CTRL(i), 0, ~0);
@@ -1510,6 +1513,8 @@ static void mtk_ovl_layer_on(struct mtk_ddp_comp *comp, unsigned int idx,
 {
 	unsigned int con;
 
+	r80_ovl_mask(comp, handle, idx, ext_idx, true, false);
+
 	if (ext_idx != LYE_NORMAL) {
 		unsigned int con_mask;
 
@@ -1535,6 +1540,8 @@ static void mtk_ovl_layer_off(struct mtk_ddp_comp *comp, unsigned int idx,
 			      unsigned int ext_idx, struct cmdq_pkt *handle)
 {
 	u32 wcg_mask = 0, wcg_value = 0, sel_value = 0, sel_mask = 0;
+
+	r80_ovl_mask(comp, handle, idx, ext_idx, false, false);
 
 	if (ext_idx != LYE_NORMAL) {
 		SET_VAL_MASK(wcg_value, wcg_mask, 0,
@@ -2888,6 +2895,7 @@ static void mtk_ovl_layer_config(struct mtk_ddp_comp *comp, unsigned int idx,
 	if (ovl->data->compr_info && ovl->data->compr_info->l_config) {
 		if (ovl->data->compr_info->l_config(comp,
 			    idx, state, handle)) {
+			r80_ovl_plane(comp, handle, state, idx, 0, false, false, true);
 			DDPPR_ERR("wrong fbdc input config\n");
 			return;
 		}
@@ -3128,6 +3136,8 @@ static void mtk_ovl_layer_config(struct mtk_ddp_comp *comp, unsigned int idx,
 		r71_alpha_dump(comp, state, idx, lye_idx, ext_lye_idx, fmt, con,
 			       pixel_blend_mode, modifier, disp_reg_ovl_pitch,
 			       legacy_alpha, const_blend);
+
+	r80_ovl_plane(comp, handle, state, idx, con, const_blend, legacy_alpha, false);
 
 	if (const_blend)
 		cmdq_pkt_write(handle, comp->cmdq_base,

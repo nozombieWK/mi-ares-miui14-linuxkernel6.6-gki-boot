@@ -28,11 +28,6 @@
 
 static int mtk_set_brightness(struct led_classdev *led_cdev,
 					 enum led_brightness brightness);
-static struct led_classdev *r_bl_early_cdev;
-static int r_bl_early_val;
-static int r_bl_early_left;
-static struct delayed_work r_bl_early_work;
-static bool r_early_busy;
 
 #ifdef OPLUS_FEATURE_DISPLAY_APOLLO
 static enum led_brightness apollo_get_brightness(struct led_classdev *led_cdev);
@@ -457,16 +452,10 @@ static int mtk_set_brightness(struct led_classdev *led_cdev,
 	struct led_conf_info *led_conf =
 		container_of(led_cdev, struct led_conf_info, cdev);
 
-	pr_err("R-BL: set comm=%s b=%d\n", current->comm, brightness);
-	/* 2t79: an external (Android) brightness request takes over from the
-	 * early boot override: stop the periodic 1500 rewrite. */
-	if (!r_early_busy && r_bl_early_left > 0) {
-		r_bl_early_left = 0;
-		cancel_delayed_work(&r_bl_early_work);
-		pr_err("R-BL: early canceled by %s\n", current->comm);
-	}
 	struct mt_led_data *led_dat =
 		container_of(led_conf, struct mt_led_data, conf);
+
+	pr_err("R-BL: set comm=%s b=%d\n", current->comm, brightness);
 
 	if (led_conf->connector_id <= 0) {
 		struct mt_led_data *led_dat =
@@ -738,30 +727,12 @@ static const struct attribute_group *mt_led_groups[] = {
 	NULL,
 };
 
-/* R-BL early (2k1): raise lcd-backlight at probe and keep re-applying it for ~180 s
- * so bootanim / keyguard is visible on the panel; afterwards Android brightness
- * (LightsService -> sysfs -> mtk_set_brightness) takes over. */
+/* Set a probe-time fallback once; do not overwrite Android's later requests. */
 #define R_BL_EARLY_VAL 1500
-#define R_BL_EARLY_MS 5000
-#define R_BL_EARLY_ITER 36
 
 /* R-BL early can be disabled by module param (TWRP/recovery loads with r_early=0) */
 static int r_early = 1;
 module_param(r_early, int, 0644);
-
-static void r_bl_early_fn(struct work_struct *work)
-{
-	if (!r_bl_early_cdev || r_bl_early_left <= 0)
-		return;
-	r_bl_early_left--;
-	r_early_busy = true;
-	mtk_set_brightness(r_bl_early_cdev, r_bl_early_val);
-	r_early_busy = false;
-	if (r_bl_early_left > 0)
-		schedule_delayed_work(&r_bl_early_work, msecs_to_jiffies(R_BL_EARLY_MS));
-	else
-		pr_err("R-BL: early repeat done (val=%d)\n", r_bl_early_val);
-}
 
 /* 2t79: mi_display brightness_clone shim.
  * With ro.vendor.hbm_backlight.enable=true (and normal bootmode) the stock
@@ -772,11 +743,13 @@ static void r_bl_early_fn(struct work_struct *work)
  */
 static struct class *r_mi_display_class;
 static struct device *r_mi_display_dev;
+static DEFINE_MUTEX(r_mi_display_lock);
 
 static ssize_t r_bc_store(struct device *dev, struct device_attribute *attr,
 			  const char *buf, size_t count)
 {
-	int val = 0, b;
+	struct led_classdev *cdev = dev_get_drvdata(dev);
+	int val, b, ret;
 
 	if (kstrtoint(buf, 10, &val) < 0)
 		return -EINVAL;
@@ -784,18 +757,69 @@ static ssize_t r_bc_store(struct device *dev, struct device_attribute *attr,
 		val = 0;
 	if (val > 8191)
 		val = 8191;
-	b = (val * 2047 + 4095) / 8191;
-	pr_err("R-BL: clone val=%d -> b=%d comm=%s\n", val, b, current->comm);
-	if (r_bl_early_cdev) {
-		r_bl_early_left = 0;
-		cancel_delayed_work_sync(&r_bl_early_work);
-		mtk_set_brightness(r_bl_early_cdev, b);
-	}
+	b = DIV_ROUND_CLOSEST(val * cdev->max_brightness, 8191);
+	ret = mtk_set_brightness(cdev, b);
+	pr_info_ratelimited("R-BL: clone val=%d -> b=%d rc=%d comm=%s\n",
+			    val, b, ret, current->comm);
+	if (ret < 0)
+		return ret;
 	return count;
 }
 
 static struct device_attribute r_bc_attr =
 	__ATTR(brightness_clone, 0644, NULL, r_bc_store);
+
+static void r_bc_remove(void *data)
+{
+	mutex_lock(&r_mi_display_lock);
+	if (r_mi_display_dev && dev_get_drvdata(r_mi_display_dev) == data) {
+		device_remove_file(r_mi_display_dev, &r_bc_attr);
+		device_unregister(r_mi_display_dev);
+		class_destroy(r_mi_display_class);
+		r_mi_display_dev = NULL;
+		r_mi_display_class = NULL;
+	}
+	mutex_unlock(&r_mi_display_lock);
+}
+
+static void r_bc_register(struct device *parent, struct led_classdev *cdev)
+{
+	int ret;
+
+	mutex_lock(&r_mi_display_lock);
+	if (r_mi_display_class)
+		goto out;
+	r_mi_display_class = class_create("mi_display");
+	if (IS_ERR(r_mi_display_class)) {
+		ret = PTR_ERR(r_mi_display_class);
+		goto clear_class;
+	}
+	r_mi_display_dev = device_create(r_mi_display_class, NULL, MKDEV(0, 0),
+					   cdev, "disp_feature");
+	if (IS_ERR(r_mi_display_dev)) {
+		ret = PTR_ERR(r_mi_display_dev);
+		goto destroy_class;
+	}
+	/* Stock Android init updates this to system:system 0664. */
+	ret = device_create_file(r_mi_display_dev, &r_bc_attr);
+	if (ret) {
+		device_unregister(r_mi_display_dev);
+		goto destroy_class;
+	}
+	mutex_unlock(&r_mi_display_lock);
+	ret = devm_add_action_or_reset(parent, r_bc_remove, cdev);
+	pr_info("R-BL: clone node registration rc=%d\n", ret);
+	return;
+
+destroy_class:
+	class_destroy(r_mi_display_class);
+clear_class:
+	r_mi_display_dev = NULL;
+	r_mi_display_class = NULL;
+	pr_err("R-BL: clone node registration failed rc=%d\n", ret);
+out:
+	mutex_unlock(&r_mi_display_lock);
+}
 
 int mt_leds_classdev_register(struct device *parent,
 				     struct mt_led_data *led_dat)
@@ -849,38 +873,13 @@ int mt_leds_classdev_register(struct device *parent,
 
 		if (b > (int)led_dat->conf.cdev.max_brightness)
 			b = (int)led_dat->conf.cdev.max_brightness;
-		r_bl_early_cdev = &led_dat->conf.cdev;
-		r_bl_early_val = b;
-		r_bl_early_left = R_BL_EARLY_ITER;
-		INIT_DELAYED_WORK(&r_bl_early_work, r_bl_early_fn);
-		pr_err("R-BL: early=%d max=%d (repeat %d x %d ms)\n", b,
-		       led_dat->conf.cdev.max_brightness, R_BL_EARLY_ITER, R_BL_EARLY_MS);
-		r_early_busy = true;
+		pr_info("R-BL: early=%d max=%d (once)\n", b,
+			led_dat->conf.cdev.max_brightness);
 		mtk_set_brightness(&led_dat->conf.cdev, b);
-		r_early_busy = false;
-		schedule_delayed_work(&r_bl_early_work, msecs_to_jiffies(R_BL_EARLY_MS));
 	}
 
-	if (strstr(led_dat->conf.cdev.name, "lcd-backlight") && !r_mi_display_class) {
-		r_mi_display_class = class_create("mi_display");
-		if (IS_ERR(r_mi_display_class)) {
-			pr_err("R-BL: class_create mi_display failed %ld\n",
-			       PTR_ERR(r_mi_display_class));
-			r_mi_display_class = NULL;
-		} else {
-			r_mi_display_dev = device_create(r_mi_display_class, NULL,
-							 MKDEV(0, 0), NULL, "disp_feature");
-			if (IS_ERR(r_mi_display_dev)) {
-				pr_err("R-BL: device_create disp_feature failed %ld\n",
-				       PTR_ERR(r_mi_display_dev));
-			} else {
-				int rc = device_create_file(r_mi_display_dev, &r_bc_attr);
-				int rc2 = sysfs_chmod_file(&r_mi_display_dev->kobj,
-							   &r_bc_attr.attr, 0666);
-				pr_err("R-BL: clone node created rc=%d chmod_rc=%d\n", rc, rc2);
-			}
-		}
-	}
+	if (!strcmp(led_dat->conf.cdev.name, "lcd-backlight"))
+		r_bc_register(parent, &led_dat->conf.cdev);
 
 	pr_info("%s devm_led_classdev_register end! ", led_dat->conf.cdev.name);
 
@@ -891,6 +890,7 @@ EXPORT_SYMBOL_GPL(mt_leds_classdev_register);
 void mt_leds_classdev_unregister(struct device *parent,
 				     struct mt_led_data *led_dat)
 {
+	r_bc_remove(&led_dat->conf.cdev);
 	devm_led_classdev_unregister(parent, &(led_dat->conf.cdev));
 	if (led_dat->conf.flags & LED_MT_BRIGHTNESS_HW_CHANGED)
 		mt_leds_remove_brightness_hw_changed(&(led_dat->conf));

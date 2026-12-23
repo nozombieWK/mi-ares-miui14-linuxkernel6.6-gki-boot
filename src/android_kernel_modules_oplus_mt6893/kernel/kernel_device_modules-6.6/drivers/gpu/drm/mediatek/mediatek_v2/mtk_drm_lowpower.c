@@ -18,6 +18,7 @@
 #include "mtk_drm_lowpower.h"
 #include "mtk_drm_assert.h"
 #include "mtk_drm_crtc.h"
+#include "mtk_r80_frame.h"
 #include "mtk_drm_drv.h"
 #include "mtk_drm_ddp.h"
 #include "mtk_drm_ddp_comp.h"
@@ -1405,6 +1406,7 @@ void mtk_drm_idlemgr_kick(const char *source, struct drm_crtc *crtc,
 			mtk_vidle_user_power_release(DISP_VIDLE_USER_HSIDLE);
 
 		idlemgr_ctx->is_idle = 0;
+		r80_idle_wake(crtc);
 		/* wake up idlemgr process to monitor next idle state */
 		wake_up_interruptible(&idlemgr->idlemgr_wq);
 	}

@@ -28,7 +28,8 @@ endif # filter CONFIG_OPLUS_DISPLAY_PLATFORM_COMMON_BUG end
 
 CFLAGS_mtk_layering_rule_base.o := -I$(DEVICE_MODULES_PATH)/drivers/gpu/drm/mediatek/mediatek_v2
 
-mediatek-drm-y := mtk_drm_drv.o \
+mediatek-drm-y := mtk_r80_frame.o \
+		  mtk_drm_drv.o \
 		  mtk_disp_tdshp.o \
 		  mtk_disp_color.o \
 		  mtk_disp_ccorr.o \
