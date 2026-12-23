@@ -94,6 +94,39 @@ make -j"$(nproc)" $MAKE_ARGS KCFLAGS="$MODKCFLAGS" \
 cp "$MODOUT/drivers/gpu/drm/mediatek/mediatek_v2/mediatek-drm.ko" "$TARGETS/modules/mediatek-drm.ko"
 sha256sum "$TARGETS/modules/leds-mtk.ko" "$TARGETS/modules/mediatek-drm.ko"
 
+# ---------------------------------------------------------------------------
+# 2b) out-of-tree modules whose source lives in src/out-of-tree (ported from
+#     the 4.14 BSP or written for this project).  Built from a copy under
+#     $TARGETS/oot so no build output lands in the source tree.
+# ---------------------------------------------------------------------------
+echo "== [2b/5] out-of-tree module builds"
+OOT="$TARGETS/oot"
+rm -rf "$OOT"; mkdir -p "$OOT"
+cp -a "$SRC/out-of-tree/." "$OOT/"
+OOTBASE="-D__ANDROID_COMMON_KERNEL__ -I$D/include -I$D/include/uapi -I$D/drivers/misc/mediatek/include -I$D/drivers/misc/mediatek/include/mt-plat"
+OOTMTK="$OOTBASE -DMTK_PULL_SET_RSEL_MAX=207"
+build_oot() {
+  local dir="$1" kc="$2"
+  echo "-- oot: $dir"
+  make -j"$(nproc)" $MAKE_ARGS KCFLAGS="$kc" KBUILD_EXTRA_SYMBOLS="$SYMVERS/r186_extra_clean.symvers" \
+    M="$OOT/$dir" modules
+  cp "$OOT/$dir"/*.ko "$TARGETS/modules/"
+}
+build_oot charger   "$OOTBASE -I$D/drivers/power/supply"
+build_oot gk        "$OOTMTK"
+build_oot aw1       "$OOTMTK"
+build_oot fpc1022   "$OOTMTK"
+build_oot mcstub    "$OOTMTK -I$D/drivers/tee/gud/610/MobiCoreDriver/public"
+build_oot k10       "$OOTBASE"
+build_oot rkglog    "-D__ANDROID_COMMON_KERNEL__ -I$D/include -I$D/include/uapi"
+build_oot boottimer "-D__ANDROID_COMMON_KERNEL__ -I$D/include -I$D/include/uapi"
+# restored 2t80-version sources for 3 in-tree modules (the shipped tree source
+# had drifted; these older copies are the ones that produce the 2t80 .ko):
+build_oot hangdet   "$OOTBASE"
+build_oot irtx      "$OOTMTK"
+build_oot mt6360    "$OOTBASE -I$D/drivers/power/supply"
+sha256sum "$TARGETS/modules/"*.ko
+
 cd "$REPO"
 # ---------------------------------------------------------------------------
 # 3) post-build: every *.py under build/post-build, in name order

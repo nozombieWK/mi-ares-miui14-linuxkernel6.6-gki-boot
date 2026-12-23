@@ -91,3 +91,21 @@ src/
 - DTB 补丁链依赖 `dtc` 反编译文本；若机器上 dtc 版本与生成 diff 时不同，`patch` 可能失败，此时脚本自动 fallback 到 `dtb_2t77.dts`。
 - `pre-build.sh` 中的 proton-clang 来源是 `https://gitlab.com/LeCmnGend/proton-clang.git`（LLVM 15.0.0 / clang 15.0.0，commit 7bb8553）；它决定重建二进制的编译细节，换用其它版本仍可构建但产物可能不等价。
 - git 仓库约 2.5 GB 源码 + 对象，首次 clone/push 较慢；未使用 Git LFS。
+
+
+## 更新（2026-12-24）：out-of-tree 模块与 3 个漂移模块的源码进仓库
+
+- 新增 `src/out-of-tree/`（11 个目录、15 个模块）：
+  - 原 out-of-tree 10 个（源码来自旧 `~/build`；4 个源自 4.14 BSP、6 个本项目新写）：
+    `charger/{ares_battery_psy,ares_primary_chg}.c`、`gk/{mi_gamekey,ares_pwrkey}.c`、
+    `aw1/aw2028_led.c(+h)`、`fpc1022/fpc1022.c`、`mcstub/km2_mcstub.c`、
+    `k10/panel-k10-42-02-0a-dsc-cmd.c`、`rkglog/r_kglog.c`、`boottimer/r_android_timer.c`
+  - 3 个"树里源码已漂移"模块恢复为 2t80 当时版本：`hangdet/aee_hangdet.c`、`irtx/mtk_irtx_pwm.c`、`mt6360/mt6360-core.c`
+- `build.sh` 步骤 **2b** 把这些源码复制到 `src/targets/oot/` 后 `make M=... modules`；`post-build/30_ramdisk.py` 覆盖 15 个模块。
+  另新增 `src/non-closeSourceTargets/symvers/r186_extra.symvers`（out-of-tree 原用 symvers；build 用 `r186_extra_clean.symvers` 因 vmlinux 导出重复）。
+- 等价性（重建 ramdisk.cpio vs 2t80 原 cpio）：3915 个条目中 **15 个不同** = LED、DRM + 10 个 oot + 3 个 restored；
+  其中 **12 个代码段逐字节相同**，3 个（`mi_gamekey`、`r_android_timer`、`r_kglog`）`.text` 与 2t80 略差（编译期 config/源码版本漂移，未复原），
+  其余 3900 个条目逐字节相同。新 `boot_a.img` sha `bb356c6a…`（仅用于验证，不是 tag 基准）。
+- 未还原（源码仍与 2t80 不匹配）：`focaltech_touch`（候选用 `~/build/disp_port/fts_spi` 可 build，但 `.text` 43176 vs 43304、`__versions` 不同）、
+  `clk-mt6893-pg`（候选源 `~/build/wifi/2t71/clkpg_build/src/candidate2_R288_PG_CONN.c` 尚未接入）、
+  `phy-mtk-tphy`、`ufs-mediatek-mod`、`snd-soc-mtk-common`、`snd-soc-cs35l41`、`mtk_gpufreq_mt6893`、`CPU_DVFS`（未找到匹配源/备份）。

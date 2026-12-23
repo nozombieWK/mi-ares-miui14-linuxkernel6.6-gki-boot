@@ -23,6 +23,21 @@ BASE_CPIO_SHA256 = "30af0a2b44bd96addbaa1064a9803f606cc63267d23b9cd9886c1c6635f1
 OVERRIDES = {
     "leds-mtk.ko": "lib/modules/leds-mtk.ko",
     "mediatek-drm.ko": "lib/modules/mediatek-drm.ko",
+    # out-of-tree modules (source under src/out-of-tree; built by build.sh)
+    "ares_battery_psy.ko": "lib/modules/ares_battery_psy.ko",
+    "ares_primary_chg.ko": "lib/modules/ares_primary_chg.ko",
+    "ares_pwrkey.ko": "lib/modules/ares_pwrkey.ko",
+    "aw2028_led.ko": "lib/modules/aw2028_led.ko",
+    "fpc1022.ko": "lib/modules/fpc1022.ko",
+    "km2_mcstub.ko": "lib/modules/km2_mcstub.ko",
+    "mi_gamekey.ko": "lib/modules/mi_gamekey.ko",
+    "panel-k10-42-02-0a-dsc-cmd.ko": "lib/modules/panel-k10-42-02-0a-dsc-cmd.ko",
+    "r_android_timer.ko": "lib/modules/r_android_timer.ko",
+    "r_kglog.ko": "lib/modules/r_kglog.ko",
+    # restored 2t80-version sources for 3 in-tree modules (source drifted in tree)
+    "aee_hangdet.ko": "lib/modules/aee_hangdet.ko",
+    "mtk_irtx_pwm.ko": "lib/modules/mtk_irtx_pwm.ko",
+    "mt6360-core.ko": "lib/modules/mt6360-core.ko",
 }
 
 
